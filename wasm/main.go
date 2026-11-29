@@ -38,6 +38,7 @@ func main() {
 	treeLayout.SignTilt = tiltDeg * math.Pi / 180
 
 	weather := domain.NewWeatherState()
+	applyWeatherURL(weather)
 	shakes := &render.ShakeSystem{}
 	signSwing := &render.SignSwinger{}
 	particles := &render.ParticleSystem{}

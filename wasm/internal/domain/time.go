@@ -148,6 +148,23 @@ const (
 	thunderMaxSec = 120.0
 )
 
+// ForceWeather overrides the weather type and intensity and re-initialises state
+// params. If lock is true the state never auto-transitions; use false to let the
+// normal timer cycle after the base duration.
+func (w *WeatherState) ForceWeather(t WeatherType, intensity WeatherIntensity, lock bool) {
+	w.Type = t
+	w.Intensity = intensity
+	w.Elapsed = 0
+	if lock {
+		w.Duration = 1e9 // effectively never transitions
+	} else {
+		w.Duration = weatherBaseDurations[t]
+	}
+	w.CloudPuffs = w.CloudPuffs[:0]
+	w.RainDrops = w.RainDrops[:0]
+	w.initStateParams()
+}
+
 // NewWeatherState creates a sunny low-intensity initial state.
 func NewWeatherState() *WeatherState {
 	w := &WeatherState{
