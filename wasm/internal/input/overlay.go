@@ -73,7 +73,7 @@ func (m *OverlayManager) Sync(specs []domain.OverlaySpec) {
 			st.Set("position", "absolute")
 			st.Set("pointerEvents", "auto")
 			st.Set("display", "block")
-			st.Set("borderRadius", "50%")
+			// border-radius controlled by CSS class (members=50%, sign=0)
 			m.container.Call("appendChild", el)
 			m.overlays[spec.ID] = el
 		} else {

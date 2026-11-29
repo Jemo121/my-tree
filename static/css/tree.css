@@ -78,8 +78,16 @@ canvas {
   position: absolute;
   pointer-events: auto;
   display: block;
-  border-radius: 50%;
   cursor: pointer;
+}
+
+.member-active,
+.member-inactive {
+  border-radius: 50%;
+}
+
+.sign-overlay {
+  border-radius: 0;
 }
 
 .member-overlay:focus-visible {
@@ -102,15 +110,20 @@ canvas {
 
 #sign-panel-inner {
   position: relative;
-  background: var(--panel-bg);
-  border: 1px solid var(--panel-border);
-  border-radius: 4px;
-  padding: 2rem 2.5rem;
-  max-width: 20rem;
-  width: 90%;
-  color: var(--panel-text);
+  background: var(--sign-bg);
+  border: 2px solid #3e2208;
+  border-radius: 2px;
+  width: var(--panel-w, 360px);
+  height: var(--panel-h, 160px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  color: var(--sign-text);
   text-align: center;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.7);
+  overflow: hidden;
 }
 
 #sign-title {

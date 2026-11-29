@@ -204,6 +204,7 @@ func handleClick(
 		signCXpx := (treeLayout.SignBounds.Min.X + treeLayout.SignBounds.Max.X) / 2 / dpr
 		signCYpx := (treeLayout.SignBounds.Min.Y + treeLayout.SignBounds.Max.Y) / 2 / dpr
 		signWpx := (treeLayout.SignBounds.Max.X - treeLayout.SignBounds.Min.X) / dpr
+		signHpx := (treeLayout.SignBounds.Max.Y - treeLayout.SignBounds.Min.Y) / dpr
 		scale := innerW * 0.55 / signWpx
 		if scale < 2.5 {
 			scale = 2.5
@@ -211,7 +212,7 @@ func handleClick(
 		if scale > 7 {
 			scale = 7
 		}
-		render.ZoomToSign("family-tree", signCXpx, signCYpx, scale)
+		render.ZoomToSign("family-tree", signCXpx, signCYpx, signWpx, signHpx, scale)
 		var zoomDone js.Func
 		zoomDone = js.FuncOf(func(_ js.Value, _ []js.Value) any {
 			render.ShowSignPanel()

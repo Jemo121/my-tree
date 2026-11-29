@@ -126,15 +126,15 @@ func DrawSign(ctx *Ctx, layout *domain.TreeLayout) {
 
 // drawWornText renders indecipherable weathered "handwriting" strokes on the sign.
 func drawWornText(ctx *Ctx, cx, cy, w, h float64) {
-	ctx.SetStroke("#d4b080")
+	ctx.SetStroke("#f0d090")
 	ctx.SetLineCap("round")
 	for li := 0; li < 3; li++ {
 		y := cy + (float64(li)-1)*h*0.26
 		x := cx - w*0.3 + pseudoRand(li*11)*w*0.04
 		for wi := 0; wi < 4; wi++ {
 			wordW := w*0.08 + pseudoRand(li*11+wi+1)*w*0.07
-			ctx.SetAlpha(0.28 + pseudoRand(li*11+wi+2)*0.18)
-			ctx.SetLineWidth(0.9 + pseudoRand(li*11+wi+3)*0.7)
+			ctx.SetAlpha(0.70 + pseudoRand(li*11+wi+2)*0.20)
+			ctx.SetLineWidth(2.0 + pseudoRand(li*11+wi+3)*1.2)
 			ctx.BeginPath()
 			y0 := y + pseudoRand(li*11+wi+4)*2 - 1
 			y1 := y + pseudoRand(li*11+wi+5)*2 - 1
@@ -151,15 +151,30 @@ func drawWornText(ctx *Ctx, cx, cy, w, h float64) {
 	ctx.SetLineCap("butt")
 }
 
-// ZoomToSign scales the canvas toward the sign centre for a camera-zoom effect.
-func ZoomToSign(canvasID string, signCXpx, signCYpx, scale float64) {
-	el := js.Global().Get("document").Call("getElementById", canvasID)
+// ZoomToSign scales the canvas so the sign is centred in the viewport.
+// signCXpx/signCYpx are the sign centre in CSS pixels.
+// signWpx/signHpx are the sign board CSS pixel dimensions.
+// scale is the zoom multiplier.
+func ZoomToSign(canvasID string, signCXpx, signCYpx, signWpx, signHpx, scale float64) {
+	win := js.Global()
+	el := win.Get("document").Call("getElementById", canvasID)
 	if el.IsNull() {
 		return
 	}
+	vw := win.Get("innerWidth").Float()
+	vh := win.Get("innerHeight").Float()
+
+	// translate so the sign centre lands on the viewport centre.
+	tx := vw/2 - scale*signCXpx
+	ty := vh/2 - scale*signCYpx
+
 	style := el.Get("style")
-	style.Set("transformOrigin", fmt.Sprintf("%.2fpx %.2fpx", signCXpx, signCYpx))
-	style.Set("transform", fmt.Sprintf("scale(%.2f)", scale))
+	style.Set("transformOrigin", "0 0")
+	style.Set("transform", fmt.Sprintf("translate(%.2fpx,%.2fpx) scale(%.2f)", tx, ty, scale))
+
+	// expose panel target dimensions to CSS
+	SetCSSVar("--panel-w", fmt.Sprintf("%.0fpx", signWpx*scale))
+	SetCSSVar("--panel-h", fmt.Sprintf("%.0fpx", signHpx*scale))
 }
 
 // ZoomReset removes the canvas zoom.
@@ -168,7 +183,9 @@ func ZoomReset(canvasID string) {
 	if el.IsNull() {
 		return
 	}
-	el.Get("style").Set("transform", "scale(1)")
+	style := el.Get("style")
+	style.Set("transformOrigin", "0 0")
+	style.Set("transform", "translate(0px,0px) scale(1)")
 }
 
 // UpdateSignPanel pushes the current member counts and i18n labels into the DOM panel.
