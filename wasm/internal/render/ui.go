@@ -125,27 +125,38 @@ func DrawSign(ctx *Ctx, layout *domain.TreeLayout) {
 }
 
 // drawWornText renders 3 centered worn-handwriting strokes on each of the 3 planks.
+// Plank 0 (top): full length. Plank 1 (center): 50%. Plank 2 (bottom): 25%.
+// 60% of strokes are wavy, all strokes 30% bolder.
 func drawWornText(ctx *Ctx, cx, cy, w, h float64) {
 	ctx.SetStroke("#f0d090")
 	ctx.SetLineCap("round")
 
-	// Plank Y centres: cy-h/3, cy, cy+h/3
-	strokeW := w * 0.18
-	gap := w * 0.07
-	totalW := 3*strokeW + 2*gap
-	startX := cx - totalW/2
+	// Length scale per plank (top=100%, center=50%, bottom=25%).
+	lengthScale := [3]float64{1.0, 0.5, 0.25}
 
 	for li := 0; li < 3; li++ {
 		py := cy + (float64(li)-1)*h/3
+		strokeW := w * 0.18 * lengthScale[li]
+		gap := strokeW * 0.4
+		startX := cx - (3*strokeW+2*gap)/2
+
 		for wi := 0; wi < 3; wi++ {
 			x := startX + float64(wi)*(strokeW+gap)
+			// 60% of strokes are wavier.
+			var waveAmp float64
+			if pseudoRand(li*7+wi+8) < 0.6 {
+				waveAmp = pseudoRand(li*7+wi+4)*14 - 7
+			} else {
+				waveAmp = pseudoRand(li*7+wi+4)*4 - 2
+			}
 			ctx.SetAlpha(0.72 + pseudoRand(li*7+wi)*0.18)
-			ctx.SetLineWidth(2.2 + pseudoRand(li*7+wi+3)*1.0)
+			// 30% bolder.
+			ctx.SetLineWidth((2.2 + pseudoRand(li*7+wi+3)*1.0) * 1.3)
 			ctx.BeginPath()
 			y0 := py + pseudoRand(li*7+wi+1)*2 - 1
 			y1 := py + pseudoRand(li*7+wi+2)*2 - 1
 			ctx.MoveTo(x, y0)
-			ctx.QuadraticCurveTo(x+strokeW*0.5, py+(pseudoRand(li*7+wi+4)*4-2), x+strokeW, y1)
+			ctx.QuadraticCurveTo(x+strokeW*0.5, py+waveAmp, x+strokeW, y1)
 			ctx.Stroke()
 		}
 	}
