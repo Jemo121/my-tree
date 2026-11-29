@@ -9,7 +9,8 @@ import (
 )
 
 // Build computes the full TreeLayout from a list of members and canvas dimensions.
-func Build(members []*domain.Member, cw, ch float64) *domain.TreeLayout {
+// signLeft places the sign left of the trunk when true, right otherwise.
+func Build(members []*domain.Member, cw, ch float64, signLeft bool) *domain.TreeLayout {
 	layout := &domain.TreeLayout{
 		CanvasW: cw,
 		CanvasH: ch,
@@ -63,8 +64,14 @@ func Build(members []*domain.Member, cw, ch float64) *domain.TreeLayout {
 	// Wooden sign — height derived from width to stay landscape at any viewport.
 	signW := cw * config.SignWidthFrac
 	signH := signW * 0.42 // ~2.4:1 width-to-height ratio
-	signX := trunkBaseX + cw*0.2
+	var signX float64
+	if signLeft {
+		signX = trunkBaseX - cw*0.2 - signW
+	} else {
+		signX = trunkBaseX + cw*0.2
+	}
 	signY := trunkBaseY - signH - ch*0.05
+	layout.SignLeft = signLeft
 	layout.SignBounds = domain.Rect{
 		Min: domain.Vec2{X: signX, Y: signY},
 		Max: domain.Vec2{X: signX + signW, Y: signY + signH},

@@ -4,6 +4,8 @@
 package main
 
 import (
+	"math"
+	"math/rand/v2"
 	"syscall/js"
 	"time"
 
@@ -25,7 +27,16 @@ func main() {
 	ctx := render.NewCtx("family-tree")
 	ctx.Resize()
 
-	treeLayout := layout.Build(members, ctx.W, ctx.H)
+	// Randomise sign side and tilt once per session.
+	signLeft := rand.IntN(2) == 0
+	tiltDeg := 1.0 + rand.Float64()*2.0
+	if rand.IntN(2) == 0 {
+		tiltDeg = -tiltDeg
+	}
+
+	treeLayout := layout.Build(members, ctx.W, ctx.H, signLeft)
+	treeLayout.SignTilt = tiltDeg * math.Pi / 180
+
 	weather := domain.NewWeatherState()
 	shakes := &render.ShakeSystem{}
 	signSwing := &render.SignSwinger{}
@@ -59,7 +70,8 @@ func main() {
 
 		if events.Resized {
 			ctx.Resize()
-			treeLayout = layout.Build(members, ctx.W, ctx.H)
+			treeLayout = layout.Build(members, ctx.W, ctx.H, signLeft)
+			treeLayout.SignTilt = tiltDeg * math.Pi / 180
 			render.UpdateCloudPuffs(weather, ctx.W, ctx.H)
 		}
 
@@ -109,7 +121,7 @@ func main() {
 
 		grid := input.Build(treeLayout, weather)
 		for _, click := range events.Clicks {
-			handleClick(click, grid, treeLayout, weather, shakes, signSwing, signCfg)
+			handleClick(click, grid, treeLayout, weather, shakes, signSwing, signCfg, ctx)
 		}
 
 		dx, dy := shakes.Offset()
@@ -121,7 +133,7 @@ func main() {
 		particles.Draw(ctx)
 		render.DrawMembers(ctx, treeLayout, cs)
 		render.DrawWeather(ctx, weather, cs)
-		render.DrawSign(ctx, treeLayout, signSwing.Angle)
+		render.DrawSign(ctx, treeLayout)
 		render.DrawFlash(ctx, weather)
 
 		if frameCount%3 == 0 {
@@ -167,6 +179,7 @@ func handleClick(
 	shakes *render.ShakeSystem,
 	signSwing *render.SignSwinger,
 	signCfg assets.SignConfig,
+	ctx *render.Ctx,
 ) {
 	target := grid.Query(click)
 	action, url := target.Resolve(weather)
@@ -185,7 +198,27 @@ func handleClick(
 	case domain.ActionShowSign:
 		signSwing.Reset()
 		render.UpdateSignPanel(treeLayout, signCfg)
-		render.ShowSignPanel()
+		// Compute sign centre in CSS pixels and zoom canvas toward it.
+		innerW := js.Global().Get("innerWidth").Float()
+		dpr := ctx.W / innerW
+		signCXpx := (treeLayout.SignBounds.Min.X + treeLayout.SignBounds.Max.X) / 2 / dpr
+		signCYpx := (treeLayout.SignBounds.Min.Y + treeLayout.SignBounds.Max.Y) / 2 / dpr
+		signWpx := (treeLayout.SignBounds.Max.X - treeLayout.SignBounds.Min.X) / dpr
+		scale := innerW * 0.55 / signWpx
+		if scale < 2.5 {
+			scale = 2.5
+		}
+		if scale > 7 {
+			scale = 7
+		}
+		render.ZoomToSign("family-tree", signCXpx, signCYpx, scale)
+		var zoomDone js.Func
+		zoomDone = js.FuncOf(func(_ js.Value, _ []js.Value) any {
+			render.ShowSignPanel()
+			zoomDone.Release()
+			return nil
+		})
+		js.Global().Call("setTimeout", zoomDone, 400)
 	}
 }
 
@@ -196,6 +229,7 @@ func bindCloseButton() {
 	}
 	btn.Call("addEventListener", "click", js.FuncOf(func(_ js.Value, _ []js.Value) any {
 		render.HideSignPanel()
+		render.ZoomReset("family-tree")
 		return nil
 	}))
 }
