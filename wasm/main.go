@@ -80,7 +80,7 @@ func main() {
 		signSwing.Tick()
 		particles.Tick(dt)
 		render.SpawnRainDrops(weather, ctx.W, ctx.H)
-		if len(weather.CloudPuffs) == 0 {
+		if len(weather.CloudPuffs) == 0 && weather.Type != domain.WeatherFoggy {
 			render.UpdateCloudPuffs(weather, ctx.W, ctx.H)
 		}
 

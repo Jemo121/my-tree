@@ -129,9 +129,9 @@ func (ps *ParticleSystem) EmitSnow(cw, windStrength float64, doubleRate bool) {
 		}
 		ps.snowflakes = append(ps.snowflakes, Particle{
 			Pos:   domain.Vec2{X: rand.Float64() * cw, Y: -4},
-			Vel:   domain.Vec2{X: windStrength*15 + (rand.Float64()-0.5)*8, Y: 18 + rand.Float64()*12},
-			Max:   3.0 + rand.Float64()*2.0,
-			Size:  2 + rand.Float64()*2,
+			Vel:   domain.Vec2{X: windStrength*6 + (rand.Float64()-0.5)*4, Y: 15 + rand.Float64()*10},
+			Max:   4.0 + rand.Float64()*3.0,
+			Size:  3 + rand.Float64()*3,
 			Color: "#E8F4FC",
 		})
 	}

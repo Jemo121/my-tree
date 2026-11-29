@@ -142,8 +142,8 @@ var weatherBaseDurations = map[WeatherType]float64{
 const (
 	weatherMean   = 15.0
 	weatherK      = 0.3
-	weatherMinDur = 10.0  // TODO restore: 300.0
-	weatherMaxDur = 20.0  // TODO restore: 1800.0
+	weatherMinDur = 10.0 // TODO restore: 300.0
+	weatherMaxDur = 20.0 // TODO restore: 1800.0
 	thunderMinSec = 30.0
 	thunderMaxSec = 120.0
 )
@@ -258,6 +258,7 @@ func (w *WeatherState) initStateParams() {
 	case WeatherFoggy:
 		w.CloudCover = 0.1 + float64(w.Intensity)*0.05
 		w.RainDrops = w.RainDrops[:0]
+		w.CloudPuffs = w.CloudPuffs[:0]
 	}
 	if w.Type == WeatherRainy && w.Intensity == IntensityHigh {
 		w.resetThunderTimer()

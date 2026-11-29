@@ -48,6 +48,7 @@ func DrawWeather(ctx *Ctx, weather *domain.WeatherState, cs config.ColorSet) {
 
 func drawSnow(ctx *Ctx, w *domain.WeatherState) {
 	count := 30 + int(w.Intensity)*35 // Low=30, Med=65, High=100
+	groundY := ctx.H * config.GroundFrac
 	windFactor := math.Sin(w.WindAngle) * 20
 
 	ctx.SetFill("#ffffff")
@@ -55,11 +56,10 @@ func drawSnow(ctx *Ctx, w *domain.WeatherState) {
 	for i := 0; i < count; i++ {
 		seed := i * 7
 		baseX := pseudoRand(seed) * ctx.W
-		baseY := pseudoRand(seed+1) * ctx.H
+		baseY := pseudoRand(seed+1) * groundY
 		fallSpeed := 15.0 + pseudoRand(seed+2)*30.0
-		r := 1.5 + pseudoRand(seed+3)*1.5
-		// Smooth falling: y advances with elapsed time, wraps to stay on screen
-		y := math.Mod(baseY+w.Elapsed*fallSpeed, ctx.H*0.92)
+		r := 2.0 + pseudoRand(seed+3)*2.0
+		y := math.Mod(baseY+w.Elapsed*fallSpeed, groundY)
 		x := baseX + windFactor*math.Sin(w.Elapsed*0.4+float64(i)*0.5)
 		ctx.BeginPath()
 		ctx.Arc(x, y, r, 0, math.Pi*2)
@@ -72,27 +72,42 @@ func drawFog(ctx *Ctx, w *domain.WeatherState) {
 	cw, ch := ctx.W, ctx.H
 	groundY := ch * config.GroundFrac
 
-	layerCount := 2 + int(w.Intensity)         // Low=2, Med=3, High=4
-	fogFrac := 0.15 + float64(w.Intensity)*0.2 // Low=0.15, Med=0.35, High=0.55
-
-	fogTop := groundY - ch*fogFrac
-	layerH := (groundY - fogTop) / float64(layerCount)
+	layerCount := 1 + int(w.Intensity) // Low=1, Med=2, High=3
+	fogFrac := 0.18 + float64(w.Intensity)*0.15
 
 	for i := 0; i < layerCount; i++ {
-		y0 := groundY - float64(i+1)*layerH
-		y1 := groundY - float64(i)*layerH
-		alpha := 0.09 + float64(w.Intensity)*0.04 + float64(i)*0.015
-		if alpha > 0.18 {
-			alpha = 0.18
+		fi := float64(i)
+		alpha := 0.11 + float64(w.Intensity)*0.04 + fi*0.02
+		// Each layer rises progressively higher into the sky
+		layerFogFrac := fogFrac * (1.0 - fi*0.25)
+		layerTop := groundY - ch*layerFogFrac
+		waveAmp := ch * (0.028 - fi*0.007)
+		// Layers animate at different speeds/phases for depth
+		t := w.Elapsed*(0.25-fi*0.07) + fi*math.Pi*0.7
+
+		const waveSegs = 7
+		ctx.BeginPath()
+		ctx.MoveTo(-10, groundY)
+		ctx.LineTo(-10, layerTop+math.Sin(t)*waveAmp)
+		segW := (cw + 20) / float64(waveSegs)
+		for j := 0; j < waveSegs; j++ {
+			fj := float64(j)
+			cpX := -10 + (fj+0.5)*segW
+			cpY := layerTop + math.Sin(t+fj*0.9+math.Pi)*waveAmp*1.4
+			endX := -10 + (fj+1)*segW
+			endY := layerTop + math.Sin(t+(fj+1)*0.9)*waveAmp
+			ctx.QuadraticCurveTo(cpX, cpY, endX, endY)
 		}
-		grad := ctx.LinearGradient(0, y0, cw, y0)
-		AddColorStop(grad, 0.0, fmt.Sprintf("rgba(230,235,240,%.3f)", alpha*0.3))
-		AddColorStop(grad, 0.15, fmt.Sprintf("rgba(230,235,240,%.3f)", alpha))
-		AddColorStop(grad, 0.5, fmt.Sprintf("rgba(230,235,240,%.3f)", alpha))
-		AddColorStop(grad, 0.85, fmt.Sprintf("rgba(230,235,240,%.3f)", alpha))
-		AddColorStop(grad, 1.0, fmt.Sprintf("rgba(230,235,240,%.3f)", alpha*0.3))
+		ctx.LineTo(cw+10, groundY)
+		ctx.ClosePath()
+
+		grad := ctx.LinearGradient(0, layerTop-waveAmp*2, 0, groundY)
+		AddColorStop(grad, 0.0, "rgba(230,235,240,0)")
+		AddColorStop(grad, 0.30, fmt.Sprintf("rgba(230,235,240,%.3f)", alpha*0.3))
+		AddColorStop(grad, 0.65, fmt.Sprintf("rgba(230,235,240,%.3f)", alpha))
+		AddColorStop(grad, 1.0, fmt.Sprintf("rgba(230,235,240,%.3f)", alpha*0.65))
 		ctx.SetFillGradient(grad)
-		ctx.FillRect(0, y0, cw, y1-y0)
+		ctx.Fill()
 	}
 	ctx.SetAlpha(1)
 }
@@ -131,8 +146,13 @@ func drawWind(ctx *Ctx, w *domain.WeatherState) {
 }
 
 // UpdateCloudPuffs initialises or repopulates cloud puffs on the weather state.
-// Count and opacity scale with weather intensity.
+// Count and opacity scale with weather intensity. No clouds during WeatherFoggy.
 func UpdateCloudPuffs(w *domain.WeatherState, cw, ch float64) {
+	if w.Type == domain.WeatherFoggy {
+		w.CloudPuffs = w.CloudPuffs[:0]
+		return
+	}
+
 	live := w.CloudPuffs[:0]
 	for _, p := range w.CloudPuffs {
 		if !p.Vanishing {
@@ -144,10 +164,15 @@ func UpdateCloudPuffs(w *domain.WeatherState, cw, ch float64) {
 		return
 	}
 
-	// Scale puff count with intensity: Low=2, Medium=4, Heavy=6.
-	count := 2 + int(w.Intensity)*2
-	if w.Type == domain.WeatherRainy {
-		count += 2 // rainy always adds more cloud cover
+	// Scale puff count with intensity and weather type.
+	var count int
+	switch w.Type {
+	case domain.WeatherRainy:
+		count = 3 + int(w.Intensity)*3 // Low=3, Med=6, High=9
+	case domain.WeatherSnowy:
+		count = 3 + int(w.Intensity)*2 // Low=3, Med=5, High=7
+	default:
+		count = 2 + int(w.Intensity)*2 // Low=2, Med=4, High=6
 	}
 	baseAlpha := 0.55 + float64(w.Intensity)*0.15 // Low=0.55, Med=0.70, High=0.85
 
