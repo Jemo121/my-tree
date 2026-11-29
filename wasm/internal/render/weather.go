@@ -72,7 +72,7 @@ func drawFog(ctx *Ctx, w *domain.WeatherState) {
 	cw, ch := ctx.W, ctx.H
 	groundY := ch * config.GroundFrac
 
-	layerCount := 2 + int(w.Intensity)   // Low=2, Med=3, High=4
+	layerCount := 2 + int(w.Intensity)         // Low=2, Med=3, High=4
 	fogFrac := 0.15 + float64(w.Intensity)*0.2 // Low=0.15, Med=0.35, High=0.55
 
 	fogTop := groundY - ch*fogFrac
