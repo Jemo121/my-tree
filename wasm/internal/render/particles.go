@@ -95,8 +95,8 @@ func cullDead(pp []Particle) []Particle {
 }
 
 // EmitLeaves spawns 0-1 leaf particles per call during Autumn.
-// crownRadius controls the emission spread across the crown area.
-func (ps *ParticleSystem) EmitLeaves(crownX, crownY, crownRadius, windStrength float64) {
+// crownRadius controls the emission spread; windAngle steers the drift direction.
+func (ps *ParticleSystem) EmitLeaves(crownX, crownY, crownRadius, windStrength, windAngle float64) {
 	if len(ps.leaves) >= maxLeaves {
 		return
 	}
@@ -108,8 +108,11 @@ func (ps *ParticleSystem) EmitLeaves(crownX, crownY, crownRadius, windStrength f
 	angle := rand.Float64() * math.Pi * 2
 	r := rand.Float64() * crownRadius * 0.85
 	ps.leaves = append(ps.leaves, Particle{
-		Pos:   domain.Vec2{X: crownX + r*math.Cos(angle), Y: crownY + r*math.Sin(angle)*0.6},
-		Vel:   domain.Vec2{X: windStrength*20 + (rand.Float64()-0.5)*18, Y: 8 + rand.Float64()*10},
+		Pos: domain.Vec2{X: crownX + r*math.Cos(angle), Y: crownY + r*math.Sin(angle)*0.6},
+		Vel: domain.Vec2{
+			X: math.Cos(windAngle)*windStrength*28 + (rand.Float64()-0.5)*12,
+			Y: 8 + rand.Float64()*10 + math.Sin(windAngle)*windStrength*8,
+		},
 		Max:   4.0 + rand.Float64()*3.0,
 		Size:  3 + rand.Float64()*3,
 		Color: leafColors[rand.IntN(4)],

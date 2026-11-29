@@ -113,7 +113,7 @@ func main() {
 		if frameCount%3 == 0 {
 			switch season {
 			case domain.SeasonAutumn:
-				particles.EmitLeaves(crownCX, crownCY, crownRadius, weather.WindStrength)
+				particles.EmitLeaves(crownCX, crownCY, crownRadius, weather.WindStrength, weather.WindAngle)
 			case domain.SeasonWinter:
 				doubleSnow := weather.Type == domain.WeatherSnowy
 				particles.EmitSnow(ctx.W, weather.WindStrength, doubleSnow)
