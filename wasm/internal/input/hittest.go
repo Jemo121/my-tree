@@ -74,8 +74,12 @@ func Build(layout *domain.TreeLayout, weather *domain.WeatherState) *SpatialGrid
 			priority: 90,
 		})
 	}
+	signBounds := domain.Rect{
+		Min: domain.Vec2{X: layout.SignBounds.Min.X - 3, Y: layout.SignBounds.Min.Y - 3},
+		Max: domain.Vec2{X: layout.SignBounds.Max.X + 3, Y: layout.SignBounds.Max.Y + 3},
+	}
 	g.insert(hitEntry{
-		target:   domain.HitTarget{Type: domain.HitSign, Bounds: layout.SignBounds},
+		target:   domain.HitTarget{Type: domain.HitSign, Bounds: signBounds},
 		priority: 80,
 	})
 	for i, puff := range weather.CloudPuffs {
