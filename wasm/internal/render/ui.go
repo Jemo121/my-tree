@@ -71,10 +71,10 @@ func DrawSign(ctx *Ctx, layout *domain.TreeLayout) {
 
 	// Board — 3 horizontal planks with grain detail.
 	plankH := h / 3
-	plankColors := [3]string{"#6b4218", "#6b4218", "#6b4218"}
 	for i := 0; i < 3; i++ {
 		py := sb.Min.Y + float64(i)*plankH
-		ctx.SetFill(plankColors[i])
+		ctx.SetAlpha(1) // reset before each opaque fill
+		ctx.SetFill("#6b4218")
 		ctx.FillRect(sb.Min.X, py, w, plankH)
 
 		// Horizontal grain lines per plank.
@@ -95,8 +95,8 @@ func DrawSign(ctx *Ctx, layout *domain.TreeLayout) {
 		ctx.MoveTo(sb.Min.X+3, py+2)
 		ctx.LineTo(sb.Max.X-3, py+2)
 		ctx.Stroke()
+		ctx.SetAlpha(1)
 	}
-	ctx.SetAlpha(1)
 
 	// Plank gap lines.
 	ctx.SetStroke("#2e1808")
@@ -124,27 +124,29 @@ func DrawSign(ctx *Ctx, layout *domain.TreeLayout) {
 	ctx.Restore()
 }
 
-// drawWornText renders indecipherable weathered "handwriting" strokes on the sign.
+// drawWornText renders 3 centered worn-handwriting strokes on each of the 3 planks.
 func drawWornText(ctx *Ctx, cx, cy, w, h float64) {
 	ctx.SetStroke("#f0d090")
 	ctx.SetLineCap("round")
+
+	// Plank Y centres: cy-h/3, cy, cy+h/3
+	strokeW := w * 0.18
+	gap := w * 0.07
+	totalW := 3*strokeW + 2*gap
+	startX := cx - totalW/2
+
 	for li := 0; li < 3; li++ {
-		y := cy + (float64(li)-1)*h*0.26
-		x := cx - w*0.3 + pseudoRand(li*11)*w*0.04
-		for wi := 0; wi < 4; wi++ {
-			wordW := w*0.08 + pseudoRand(li*11+wi+1)*w*0.07
-			ctx.SetAlpha(0.70 + pseudoRand(li*11+wi+2)*0.20)
-			ctx.SetLineWidth(2.0 + pseudoRand(li*11+wi+3)*1.2)
+		py := cy + (float64(li)-1)*h/3
+		for wi := 0; wi < 3; wi++ {
+			x := startX + float64(wi)*(strokeW+gap)
+			ctx.SetAlpha(0.72 + pseudoRand(li*7+wi)*0.18)
+			ctx.SetLineWidth(2.2 + pseudoRand(li*7+wi+3)*1.0)
 			ctx.BeginPath()
-			y0 := y + pseudoRand(li*11+wi+4)*2 - 1
-			y1 := y + pseudoRand(li*11+wi+5)*2 - 1
+			y0 := py + pseudoRand(li*7+wi+1)*2 - 1
+			y1 := py + pseudoRand(li*7+wi+2)*2 - 1
 			ctx.MoveTo(x, y0)
-			ctx.QuadraticCurveTo(x+wordW*0.5, y+(pseudoRand(li*11+wi+6)*4-2), x+wordW, y1)
+			ctx.QuadraticCurveTo(x+strokeW*0.5, py+(pseudoRand(li*7+wi+4)*4-2), x+strokeW, y1)
 			ctx.Stroke()
-			x += wordW + w*0.04 + pseudoRand(li*11+wi+7)*w*0.02
-			if x > cx+w*0.28 {
-				break
-			}
 		}
 	}
 	ctx.SetAlpha(1)

@@ -1,7 +1,9 @@
 <div id="sign-panel" hidden aria-modal="true" role="dialog" aria-labelledby="sign-title">
   <div id="sign-panel-inner">
-    <p id="sign-title">{{ i18n "sign_title" (dict "Title" .Site.Params.family_name) }}</p>
-    <dl>
+    <div class="sign-plank">
+      <p id="sign-title">{{ i18n "sign_title" (dict "Title" .Site.Params.family_name) }}</p>
+    </div>
+    <div class="sign-plank">
       <div class="sign-row">
         <dd id="sign-active">—</dd>
         <dt id="sign-label-active">{{ i18n "sign_active" }}</dt>
@@ -10,10 +12,12 @@
         <dd id="sign-roots">—</dd>
         <dt id="sign-label-roots">{{ i18n "sign_roots" }}</dt>
       </div>
-      <div class="sign-row sign-row-est">
+    </div>
+    <div class="sign-plank sign-plank-est">
+      <div class="sign-row">
         <dt>{{ i18n "sign_est" }}</dt>
         <dd>{{ .Site.Params.established }}</dd>
       </div>
-    </dl>
+    </div>
   </div>
 </div>

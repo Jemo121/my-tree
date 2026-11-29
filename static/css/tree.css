@@ -113,17 +113,13 @@ canvas {
   cursor: default;
   width: var(--panel-w, 360px);
   height: var(--panel-h, 160px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75em;
+  display: grid;
+  grid-template-rows: 1fr 1fr 1fr;
   color: var(--sign-text);
   text-align: center;
   box-shadow: 0 12px 48px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255,220,140,0.15);
   overflow: hidden;
   border: 3px solid #2e1808;
-  /* 3-plank wood grain matching canvas DrawSign */
   background:
     linear-gradient(to bottom,
       transparent calc(33.33% - 1.5px),
@@ -144,6 +140,14 @@ canvas {
     #6b4218;
 }
 
+.sign-plank {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2em;
+}
+
 #sign-title {
   font-family: Georgia, 'Times New Roman', serif;
   font-size: clamp(1.4rem, 2.9vw, 2.4rem);
@@ -153,12 +157,6 @@ canvas {
   color: #f5e6c8;
   text-shadow: 1px 2px 6px rgba(0, 0, 0, 0.75);
   margin: 0;
-}
-
-#sign-panel dl {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3em;
 }
 
 .sign-row {
@@ -183,13 +181,10 @@ canvas {
   letter-spacing: 0.06em;
 }
 
-.sign-row-est {
-  font-size: 0.85em;
-  opacity: 0.7;
-  margin-top: 0.1em;
+.sign-plank-est .sign-row {
+  font-size: clamp(0.9rem, 1.8vw, 1.5rem);
+  opacity: 0.75;
 }
-
-#sign-panel-close:hover { opacity: 1; }
 
 /* ── Lightning flash overlay (thunder effect) ──────────────────────────── */
 #lightning-flash {
