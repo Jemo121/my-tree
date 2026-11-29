@@ -224,13 +224,17 @@ func handleClick(
 }
 
 func bindCloseButton() {
-	btn := js.Global().Get("document").Call("getElementById", "sign-panel-close")
-	if btn.IsNull() {
+	panel := js.Global().Get("document").Call("getElementById", "sign-panel")
+	if panel.IsNull() {
 		return
 	}
-	btn.Call("addEventListener", "click", js.FuncOf(func(_ js.Value, _ []js.Value) any {
-		render.HideSignPanel()
-		render.ZoomReset("family-tree")
+	// Close when the backdrop is clicked — target must be the panel itself,
+	// not a child element (inner box clicks bubble but have a different target).
+	panel.Call("addEventListener", "click", js.FuncOf(func(_ js.Value, args []js.Value) any {
+		if args[0].Get("target").Get("id").String() == "sign-panel" {
+			render.HideSignPanel()
+			render.ZoomReset("family-tree")
+		}
 		return nil
 	}))
 }

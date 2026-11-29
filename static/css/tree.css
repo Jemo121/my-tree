@@ -102,60 +102,91 @@ canvas {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(10, 6, 2, 0.88);
+  background: rgba(10, 6, 2, 0.6);
   z-index: 50;
+  cursor: pointer;
 }
 
 #sign-panel[hidden] { display: none; }
 
 #sign-panel-inner {
-  position: relative;
-  background: var(--sign-bg);
-  border: 2px solid #3e2208;
-  border-radius: 2px;
+  cursor: default;
   width: var(--panel-w, 360px);
   height: var(--panel-h, 160px);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.6rem;
+  gap: 0.75em;
   color: var(--sign-text);
   text-align: center;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255,220,140,0.15);
   overflow: hidden;
+  border: 3px solid #2e1808;
+  /* 3-plank wood grain matching canvas DrawSign */
+  background:
+    linear-gradient(to bottom,
+      transparent calc(33.33% - 1.5px),
+      rgba(20, 10, 2, 0.75) calc(33.33% - 1.5px),
+      rgba(20, 10, 2, 0.75) calc(33.33% + 1.5px),
+      transparent calc(33.33% + 1.5px),
+      transparent calc(66.66% - 1.5px),
+      rgba(20, 10, 2, 0.75) calc(66.66% - 1.5px),
+      rgba(20, 10, 2, 0.75) calc(66.66% + 1.5px),
+      transparent calc(66.66% + 1.5px)
+    ),
+    repeating-linear-gradient(179deg,
+      rgba(255,255,255,0.03) 0px,
+      rgba(255,255,255,0.03) 2px,
+      transparent 2px,
+      transparent 11px
+    ),
+    #6b4218;
 }
 
 #sign-title {
-  font-size: 1.25rem;
-  margin-bottom: 1.25rem;
-  letter-spacing: 0.05em;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.2rem, 2.4vw, 2rem);
+  font-weight: bold;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #f5e6c8;
+  text-shadow: 1px 2px 6px rgba(0, 0, 0, 0.75);
+  margin: 0;
 }
 
-#sign-panel dl { display: flex; flex-direction: column; gap: 0.5rem; }
+#sign-panel dl {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3em;
+}
 
 .sign-row {
   display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  font-size: 0.9rem;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.4em;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(0.95rem, 1.8vw, 1.5rem);
+  color: #f5e6c8;
+  text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.6);
 }
 
-.sign-row dt { opacity: 0.7; }
-.sign-row dd { font-weight: bold; }
+.sign-row dd {
+  font-weight: bold;
+  font-size: 1.25em;
+}
 
-#sign-panel-close {
-  position: absolute;
-  top: 0.5rem;
-  right: 0.75rem;
-  background: none;
-  border: none;
-  color: var(--panel-text);
-  font-size: 1.25rem;
-  cursor: pointer;
-  opacity: 0.6;
-  line-height: 1;
-  padding: 0.25rem;
+.sign-row dt {
+  opacity: 0.8;
+  font-variant: small-caps;
+  letter-spacing: 0.06em;
+}
+
+.sign-row-est {
+  font-size: 0.85em;
+  opacity: 0.7;
+  margin-top: 0.1em;
 }
 
 #sign-panel-close:hover { opacity: 1; }
