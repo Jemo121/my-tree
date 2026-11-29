@@ -135,49 +135,64 @@ func drawWind(ctx *Ctx, w *domain.WeatherState) {
 	perpX := -windDY
 	perpY := windDX
 
-	// 2-4 independent gusts; each is a tight cluster of parallel swooshes.
-	gustCount := 2 + int(w.Intensity)
+	// Low=18, Med=32, High=46 strokes
+	count := 18 + int(w.Intensity)*14
 
 	ctx.SetLineCap("round")
 
-	for g := 0; g < gustCount; g++ {
-		gseed := g * 13
+	for i := 0; i < count; i++ {
+		seed := i * 7
 
-		// Slow drift across the canvas — 25–65 px/s.
-		speed := 25.0 + pseudoRand(gseed)*40.0
-		wrap := ctx.W * 1.5
-		phase := pseudoRand(gseed+1) * wrap
-		gX := math.Mod(phase+w.Elapsed*speed, wrap) - ctx.W*0.25
-		gY := groundY * (0.18 + pseudoRand(gseed+2)*0.62)
+		baseY := pseudoRand(seed+1) * groundY * 0.88
+		length := 35.0 + pseudoRand(seed+2)*70.0
+		curve := (pseudoRand(seed+3) - 0.4) * 36.0 // perpendicular curvature
+		lineW := 0.7 + pseudoRand(seed+4)*1.4
+		hasSwirl := pseudoRand(seed+5) < 0.38
 
-		// 3–5 strokes per gust, spread ~25px apart vertically.
-		lines := 3 + int(pseudoRand(gseed+3)*2.5)
-		for s := 0; s < lines; s++ {
-			sseed := gseed*10 + s*7
-			spread := 20.0 + pseudoRand(sseed)*15.0
-			y := gY + (float64(s)-float64(lines-1)*0.5)*spread
-			if y < 5 || y > groundY-5 {
-				continue
+		// Each gust sweeps forward; wraps when it exits the right edge.
+		speed := 70.0 + pseudoRand(seed+6)*90.0
+		phase := pseudoRand(seed) * (ctx.W + length*2)
+		x := math.Mod(phase+w.Elapsed*speed, ctx.W+length*2) - length
+		y := baseY
+
+		endX := x + windDX*length
+		endY := y + windDY*length*0.3
+		cpX := x + windDX*length*0.4 + perpX*curve
+		cpY := y + windDY*length*0.12 + perpY*curve
+
+		alpha := (0.15 + float64(w.Intensity)*0.07) * (0.5 + pseudoRand(seed+8)*0.5)
+		ctx.SetAlpha(alpha)
+		ctx.SetLineWidth(lineW)
+		ctx.SetStroke("#dce8ff")
+
+		ctx.BeginPath()
+		ctx.MoveTo(x, y)
+		ctx.QuadraticCurveTo(cpX, cpY, endX, endY)
+		ctx.Stroke()
+
+		if hasSwirl {
+			// Small spiral curl at the leading tip.
+			swirlR := 3.5 + pseudoRand(seed+9)*5.0
+			etX := endX - cpX
+			etY := endY - cpY
+			if n := math.Hypot(etX, etY); n > 0 {
+				etX /= n
+				etY /= n
 			}
-
-			// Long gentle curve: 30–48% of canvas width.
-			strokeLen := ctx.W * (0.30 + pseudoRand(sseed+1)*0.18)
-			xStart := gX - windDX*strokeLen*0.5
-			xEnd := gX + windDX*strokeLen*0.5
-			yEnd := y + windDY*strokeLen*0.12
-
-			// Single-arc curvature (QuadraticCurveTo).
-			curl := (pseudoRand(sseed+2) - 0.5) * 28.0
-			cpX := gX + perpX*curl
-			cpY := y + perpY*curl
-
-			alpha := (0.30 + float64(w.Intensity)*0.08) * (0.65 + pseudoRand(sseed+4)*0.35)
-			ctx.SetAlpha(alpha)
-			ctx.SetLineWidth(1.2 + pseudoRand(sseed+5)*1.6)
-			ctx.SetStroke("#dce8ff")
+			dir := 1.0
+			if pseudoRand(seed+10) < 0.5 {
+				dir = -1.0
+			}
+			cCX := endX + (-etY)*swirlR*dir
+			cCY := endY + etX*swirlR*dir
+			startA := math.Atan2(endY-cCY, endX-cCX)
+			ctx.SetLineWidth(lineW * 0.65)
 			ctx.BeginPath()
-			ctx.MoveTo(xStart, y)
-			ctx.QuadraticCurveTo(cpX, cpY, xEnd, yEnd)
+			if dir > 0 {
+				ctx.Arc(cCX, cCY, swirlR, startA, startA+math.Pi*1.5)
+			} else {
+				ctx.ArcCCW(cCX, cCY, swirlR, startA, startA-math.Pi*1.5)
+			}
 			ctx.Stroke()
 		}
 	}
