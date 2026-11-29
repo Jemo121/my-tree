@@ -123,12 +123,6 @@ func BuildSpecs(layout *domain.TreeLayout) []domain.OverlaySpec {
 			AriaLabel: m.Name + " — private profile",
 		})
 	}
-	specs = append(specs, domain.OverlaySpec{
-		ID:        "sign-trigger",
-		Href:      "#sign",
-		Rect:      layout.SignBounds,
-		Class:     "member-overlay sign-overlay",
-		AriaLabel: "Family information",
-	})
+	// Sign clicks handled by canvas spatial grid (HitSign) — no DOM overlay needed.
 	return specs
 }

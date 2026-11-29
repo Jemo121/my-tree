@@ -71,7 +71,7 @@ func DrawSign(ctx *Ctx, layout *domain.TreeLayout) {
 
 	// Board — 3 horizontal planks with grain detail.
 	plankH := h / 3
-	plankColors := [3]string{"#7a4f2a", "#6b4218", "#7d5230"}
+	plankColors := [3]string{"#6b4218", "#6b4218", "#6b4218"}
 	for i := 0; i < 3; i++ {
 		py := sb.Min.Y + float64(i)*plankH
 		ctx.SetFill(plankColors[i])
