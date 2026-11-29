@@ -95,6 +95,10 @@ func main() {
 			cs.FogAlpha = cs.FogAlpha + 0.08 + float64(weather.Intensity)*0.06
 		case domain.WeatherCloudy:
 			cs.FogAlpha = cs.FogAlpha + float64(weather.Intensity)*0.04
+		case domain.WeatherSnowy:
+			cs.FogAlpha = cs.FogAlpha + 0.06 + float64(weather.Intensity)*0.04
+		case domain.WeatherFoggy:
+			cs.FogAlpha = cs.FogAlpha + 0.15 + float64(weather.Intensity)*0.12
 		}
 
 		render.SetCSSVar("--sky-top", cs.SkyTop)
@@ -113,8 +117,14 @@ func main() {
 				doubleSnow := weather.Type == domain.WeatherSnowy
 				particles.EmitSnow(ctx.W, weather.WindStrength, doubleSnow)
 			case domain.SeasonSpring:
+				if weather.Type == domain.WeatherSnowy {
+					particles.EmitSnow(ctx.W, weather.WindStrength, false)
+				}
 				particles.TriggerBudPop(season, nil)
 			default:
+				if weather.Type == domain.WeatherSnowy {
+					particles.EmitSnow(ctx.W, weather.WindStrength, false)
+				}
 				particles.TriggerBudPop(season, nil) // arms re-trigger for next spring
 			}
 		}

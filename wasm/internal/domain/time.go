@@ -123,9 +123,11 @@ type weatherTransition struct {
 
 var weatherTransitions = map[WeatherType][]weatherTransition{
 	WeatherSunny:  {{WeatherCloudy, 0.6}, {WeatherWindy, 0.3}, {WeatherRainy, 0.1}},
-	WeatherCloudy: {{WeatherRainy, 0.5}, {WeatherSunny, 0.3}, {WeatherWindy, 0.2}},
-	WeatherRainy:  {{WeatherCloudy, 0.7}, {WeatherWindy, 0.2}, {WeatherSunny, 0.1}},
+	WeatherCloudy: {{WeatherRainy, 0.35}, {WeatherSunny, 0.25}, {WeatherWindy, 0.2}, {WeatherSnowy, 0.1}, {WeatherFoggy, 0.1}},
+	WeatherRainy:  {{WeatherCloudy, 0.6}, {WeatherWindy, 0.2}, {WeatherSunny, 0.1}, {WeatherFoggy, 0.1}},
 	WeatherWindy:  {{WeatherSunny, 0.4}, {WeatherCloudy, 0.4}, {WeatherRainy, 0.2}},
+	WeatherSnowy:  {{WeatherCloudy, 0.6}, {WeatherSunny, 0.2}, {WeatherWindy, 0.2}},
+	WeatherFoggy:  {{WeatherCloudy, 0.5}, {WeatherSunny, 0.3}, {WeatherRainy, 0.2}},
 }
 
 var weatherBaseDurations = map[WeatherType]float64{
@@ -133,6 +135,8 @@ var weatherBaseDurations = map[WeatherType]float64{
 	WeatherCloudy: 450,
 	WeatherRainy:  300,
 	WeatherWindy:  400,
+	WeatherSnowy:  180,
+	WeatherFoggy:  450,
 }
 
 const (
@@ -248,6 +252,12 @@ func (w *WeatherState) initStateParams() {
 		w.RainDrops = w.RainDrops[:0]
 	case WeatherCloudy:
 		w.CloudCover = 0.4 + float64(w.Intensity)*0.2
+	case WeatherSnowy:
+		w.CloudCover = 0.85 + rand.Float64()*0.15
+		w.RainDrops = w.RainDrops[:0]
+	case WeatherFoggy:
+		w.CloudCover = 0.1 + float64(w.Intensity)*0.05
+		w.RainDrops = w.RainDrops[:0]
 	}
 	if w.Type == WeatherRainy && w.Intensity == IntensityHigh {
 		w.resetThunderTimer()

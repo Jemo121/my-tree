@@ -3,6 +3,7 @@
 package render
 
 import (
+	"fmt"
 	"math"
 	"math/rand/v2"
 
@@ -38,7 +39,62 @@ func DrawWeather(ctx *Ctx, weather *domain.WeatherState, cs config.ColorSet) {
 		drawRain(ctx, weather, cs)
 	case domain.WeatherWindy:
 		drawWind(ctx, weather)
+	case domain.WeatherSnowy:
+		drawSnow(ctx, weather)
+	case domain.WeatherFoggy:
+		drawFog(ctx, weather)
 	}
+}
+
+func drawSnow(ctx *Ctx, w *domain.WeatherState) {
+	count := 30 + int(w.Intensity)*35 // Low=30, Med=65, High=100
+	windFactor := math.Sin(w.WindAngle) * 20
+
+	ctx.SetFill("#ffffff")
+	ctx.SetAlpha(0.70 + float64(w.Intensity)*0.08)
+	for i := 0; i < count; i++ {
+		seed := i * 7
+		baseX := pseudoRand(seed) * ctx.W
+		baseY := pseudoRand(seed+1) * ctx.H
+		fallSpeed := 15.0 + pseudoRand(seed+2)*30.0
+		r := 1.5 + pseudoRand(seed+3)*1.5
+		// Smooth falling: y advances with elapsed time, wraps to stay on screen
+		y := math.Mod(baseY+w.Elapsed*fallSpeed, ctx.H*0.92)
+		x := baseX + windFactor*math.Sin(w.Elapsed*0.4+float64(i)*0.5)
+		ctx.BeginPath()
+		ctx.Arc(x, y, r, 0, math.Pi*2)
+		ctx.Fill()
+	}
+	ctx.SetAlpha(1)
+}
+
+func drawFog(ctx *Ctx, w *domain.WeatherState) {
+	cw, ch := ctx.W, ctx.H
+	groundY := ch * config.GroundFrac
+
+	layerCount := 2 + int(w.Intensity)   // Low=2, Med=3, High=4
+	fogFrac := 0.15 + float64(w.Intensity)*0.2 // Low=0.15, Med=0.35, High=0.55
+
+	fogTop := groundY - ch*fogFrac
+	layerH := (groundY - fogTop) / float64(layerCount)
+
+	for i := 0; i < layerCount; i++ {
+		y0 := groundY - float64(i+1)*layerH
+		y1 := groundY - float64(i)*layerH
+		alpha := 0.09 + float64(w.Intensity)*0.04 + float64(i)*0.015
+		if alpha > 0.18 {
+			alpha = 0.18
+		}
+		grad := ctx.LinearGradient(0, y0, cw, y0)
+		AddColorStop(grad, 0.0, fmt.Sprintf("rgba(230,235,240,%.3f)", alpha*0.3))
+		AddColorStop(grad, 0.15, fmt.Sprintf("rgba(230,235,240,%.3f)", alpha))
+		AddColorStop(grad, 0.5, fmt.Sprintf("rgba(230,235,240,%.3f)", alpha))
+		AddColorStop(grad, 0.85, fmt.Sprintf("rgba(230,235,240,%.3f)", alpha))
+		AddColorStop(grad, 1.0, fmt.Sprintf("rgba(230,235,240,%.3f)", alpha*0.3))
+		ctx.SetFillGradient(grad)
+		ctx.FillRect(0, y0, cw, y1-y0)
+	}
+	ctx.SetAlpha(1)
 }
 
 func drawRain(ctx *Ctx, w *domain.WeatherState, _ config.ColorSet) {
