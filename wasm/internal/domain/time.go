@@ -131,19 +131,19 @@ var weatherTransitions = map[WeatherType][]weatherTransition{
 }
 
 var weatherBaseDurations = map[WeatherType]float64{
-	WeatherSunny:  600,
-	WeatherCloudy: 450,
-	WeatherRainy:  300,
-	WeatherWindy:  400,
-	WeatherSnowy:  180,
-	WeatherFoggy:  450,
+	WeatherSunny:  15, // TODO restore: 600
+	WeatherCloudy: 15, // TODO restore: 450
+	WeatherRainy:  15, // TODO restore: 300
+	WeatherWindy:  15, // TODO restore: 400
+	WeatherSnowy:  15, // TODO restore: 180
+	WeatherFoggy:  15, // TODO restore: 450
 }
 
 const (
-	weatherMean   = 450.0
+	weatherMean   = 15.0
 	weatherK      = 0.3
-	weatherMinDur = 300.0
-	weatherMaxDur = 1800.0
+	weatherMinDur = 10.0  // TODO restore: 300.0
+	weatherMaxDur = 20.0  // TODO restore: 1800.0
 	thunderMinSec = 30.0
 	thunderMaxSec = 120.0
 )
