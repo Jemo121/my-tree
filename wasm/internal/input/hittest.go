@@ -1,6 +1,8 @@
 package input
 
 import (
+	"math"
+
 	"eguia.me/wasm/internal/config"
 	"eguia.me/wasm/internal/domain"
 )
@@ -74,9 +76,14 @@ func Build(layout *domain.TreeLayout, weather *domain.WeatherState) *SpatialGrid
 			priority: 90,
 		})
 	}
+	// The sign is rotated around the post base at GroundY, so its top corners
+	// sweep (GroundY - signMin.Y) * sin(|tilt|) beyond the axis-aligned bounds.
+	// Use that as the margin so edge clicks on the tilted board always register.
+	pivotDist := layout.GroundY - layout.SignBounds.Min.Y
+	margin := pivotDist*math.Abs(math.Sin(layout.SignTilt)) + 4 // +4 px safety pad
 	signBounds := domain.Rect{
-		Min: domain.Vec2{X: layout.SignBounds.Min.X - 3, Y: layout.SignBounds.Min.Y - 3},
-		Max: domain.Vec2{X: layout.SignBounds.Max.X + 3, Y: layout.SignBounds.Max.Y + 3},
+		Min: domain.Vec2{X: layout.SignBounds.Min.X - margin, Y: layout.SignBounds.Min.Y - margin},
+		Max: domain.Vec2{X: layout.SignBounds.Max.X + margin, Y: layout.SignBounds.Max.Y + margin},
 	}
 	g.insert(hitEntry{
 		target:   domain.HitTarget{Type: domain.HitSign, Bounds: signBounds},
