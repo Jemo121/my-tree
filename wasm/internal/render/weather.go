@@ -129,20 +129,76 @@ func drawRain(ctx *Ctx, w *domain.WeatherState, _ config.ColorSet) {
 }
 
 func drawWind(ctx *Ctx, w *domain.WeatherState) {
-	ctx.SetAlpha(0.12 + float64(w.Intensity)*0.08)
-	ctx.SetStroke("#ffffff")
-	ctx.SetLineWidth(1)
+	groundY := ctx.H * config.GroundFrac
+	windDX := math.Cos(w.WindAngle)
+	windDY := math.Sin(w.WindAngle)
+	perpX := -windDY
+	perpY := windDX
 
-	for i := 0; i < config.MaxWindLines; i++ {
-		x := pseudoRand(i*3) * ctx.W
-		y := pseudoRand(i*3+1) * ctx.H * 0.9
-		l := 20 + pseudoRand(i*3+2)*60
+	// Low=18, Med=32, High=46 strokes
+	count := 18 + int(w.Intensity)*14
+
+	ctx.SetLineCap("round")
+
+	for i := 0; i < count; i++ {
+		seed := i * 7
+
+		baseY := pseudoRand(seed+1) * groundY * 0.88
+		length := 35.0 + pseudoRand(seed+2)*70.0
+		curve := (pseudoRand(seed+3) - 0.4) * 36.0 // perpendicular curvature
+		lineW := 0.7 + pseudoRand(seed+4)*1.4
+		hasSwirl := pseudoRand(seed+5) < 0.38
+
+		// Each gust sweeps forward; wraps when it exits the right edge.
+		speed := 70.0 + pseudoRand(seed+6)*90.0
+		phase := pseudoRand(seed) * (ctx.W + length*2)
+		x := math.Mod(phase+w.Elapsed*speed, ctx.W+length*2) - length
+		y := baseY
+
+		endX := x + windDX*length
+		endY := y + windDY*length*0.3
+		cpX := x + windDX*length*0.4 + perpX*curve
+		cpY := y + windDY*length*0.12 + perpY*curve
+
+		alpha := (0.15 + float64(w.Intensity)*0.07) * (0.5 + pseudoRand(seed+8)*0.5)
+		ctx.SetAlpha(alpha)
+		ctx.SetLineWidth(lineW)
+		ctx.SetStroke("#dce8ff")
+
 		ctx.BeginPath()
 		ctx.MoveTo(x, y)
-		ctx.LineTo(x+math.Cos(w.WindAngle)*l, y+math.Sin(w.WindAngle)*l*0.3)
+		ctx.QuadraticCurveTo(cpX, cpY, endX, endY)
 		ctx.Stroke()
+
+		if hasSwirl {
+			// Small spiral curl at the leading tip.
+			swirlR := 3.5 + pseudoRand(seed+9)*5.0
+			etX := endX - cpX
+			etY := endY - cpY
+			if n := math.Hypot(etX, etY); n > 0 {
+				etX /= n
+				etY /= n
+			}
+			dir := 1.0
+			if pseudoRand(seed+10) < 0.5 {
+				dir = -1.0
+			}
+			cCX := endX + (-etY)*swirlR*dir
+			cCY := endY + etX*swirlR*dir
+			startA := math.Atan2(endY-cCY, endX-cCX)
+			ctx.SetLineWidth(lineW * 0.65)
+			ctx.BeginPath()
+			if dir > 0 {
+				ctx.Arc(cCX, cCY, swirlR, startA, startA+math.Pi*1.5)
+			} else {
+				ctx.ArcCCW(cCX, cCY, swirlR, startA, startA-math.Pi*1.5)
+			}
+			ctx.Stroke()
+		}
 	}
+
 	ctx.SetAlpha(1)
+	ctx.SetLineCap("butt")
 }
 
 // UpdateCloudPuffs initialises or repopulates cloud puffs on the weather state.
