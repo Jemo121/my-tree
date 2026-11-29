@@ -25,9 +25,9 @@ type TreeLayout struct {
 	CrownBounds Rect
 	RootBounds  Rect
 	SoilBounds  Rect
-	SignBounds Rect
-	SignLeft   bool    // true = sign is left of trunk
-	SignTilt   float64 // initial lean in radians (1–3°, positive = right)
+	SignBounds  Rect
+	SignLeft    bool    // true = sign is left of trunk
+	SignTilt    float64 // initial lean in radians (1–3°, positive = right)
 
 	CanvasW float64
 	CanvasH float64
